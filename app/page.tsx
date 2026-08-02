@@ -21,7 +21,7 @@ import {
   Settings2,
   Users,
 } from "lucide-react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +55,7 @@ const pricingSchema = z.object({
   documentStatus: z.enum(QUOTE_STATUSES),
   currency: z.enum(CURRENCIES),
   marginType: z.enum(["percentage", "fixed"]),
-  marginValue: z.coerce.number().min(0),
+  marginValue: z.number().min(0),
   businessName: z.string().min(1, "Business name is required"),
   logoUrl: z.string().optional(),
   businessContact: z.string().min(1, "Contact info is required"),
@@ -65,7 +65,7 @@ const pricingSchema = z.object({
     .array(
       z.object({
         name: z.string().min(1, "Item name is required"),
-        amount: z.coerce.number().min(0),
+        amount: z.number().min(0),
       }),
     )
     .min(1),
@@ -207,7 +207,10 @@ export default function Home() {
     name: "lineItems",
   });
 
-  const values = form.watch();
+  const values = useWatch({
+    control: form.control,
+    defaultValue: form.getValues(),
+  }) as PricingValues;
   const baseCost = useMemo(
     () => values.lineItems.reduce((total, item) => total + (Number(item.amount) || 0), 0),
     [values.lineItems],
