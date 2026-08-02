@@ -367,6 +367,7 @@ export default function Home() {
       }));
       const { error: lineItemError } = await supabase.from("line_items").insert(lineItemsPayload);
       if (lineItemError) {
+        await supabase.from("invoices").delete().eq("id", invoiceId);
         setMessage(lineItemError.message);
         return;
       }
