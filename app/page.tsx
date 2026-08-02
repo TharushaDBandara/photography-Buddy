@@ -55,9 +55,10 @@ const pricingSchema = z.object({
   documentStatus: z.enum(QUOTE_STATUSES),
   currency: z.enum(CURRENCIES),
   marginType: z.enum(["percentage", "fixed"]),
-  marginValue: z.number().min(0),
-  businessName: z.string().min(1, "Business name is required"),
-  logoUrl: z.string().optional(),
+  marginValue: z.preprocess(
+    (value) => (typeof value === "number" && Number.isNaN(value) ? 0 : value),
+    z.number().min(0),
+  ),
   businessContact: z.string().min(1, "Contact info is required"),
   paymentTerms: z.string().min(1, "Payment terms are required"),
   bankDetails: z.string().min(1, "Bank details are required"),
